@@ -3,7 +3,7 @@ import SwiftUI
 struct HabitsView: View {
     @EnvironmentObject var store: Store
     @Environment(\.scenePhase) private var phase
-    @State private var name = ""
+    @State private var adding = false
     @State private var reminding: Habit?
 
     // Дни текущей недели с понедельника
@@ -17,17 +17,13 @@ struct HabitsView: View {
         NavigationView {
             List {
                 Group {
-                    HStack {
-                        TextField("Новая привычка", text: $name, onCommit: add)
-                        Button("Добавить", action: add).buttonStyle(.borderless)
-                    }
                     ForEach($store.habits) { $habit in
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Text(habit.name).font(.headline)
                                 .contextMenu {
                                     Button("Удалить привычку", role: .destructive) {
-                                        store.habits.removeAll { $0.id == habit.id }
+                                        smoothly { store.habits.removeAll { $0.id == habit.id } }
                                     }
                                 }
                                 Spacer()
@@ -65,17 +61,43 @@ struct HabitsView: View {
                     }
             }
             .navigationTitle("Привычки")
+            .toolbar {
+                Button { adding = true } label: { Image(systemName: "plus") }
+            }
+            .background(EmptyView().sheet(isPresented: $adding) { HabitAdder() })
             .id(phase) // обновляет неделю при возвращении в приложение
             .sheet(item: $reminding) { ReminderEditor(habit: $0) }
         }
         .navigationViewStyle(.stack)
     }
+}
 
-    private func add() {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return }
-        store.habits.append(Habit(name: trimmed))
-        name = ""
+struct HabitAdder: View {
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+
+    var body: some View {
+        NavigationView {
+            Form {
+                TextField("Название привычки", text: $name)
+            }
+            .navigationTitle("Привычка")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Отмена") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Готово") {
+                        withAnimation(.spring()) {
+                            store.habits.append(Habit(name: name.trimmingCharacters(in: .whitespaces)))
+                        }
+                        dismiss()
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+        }
     }
 }
 

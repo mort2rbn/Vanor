@@ -50,7 +50,7 @@ struct ExpensesView: View {
                             }
                             .contextMenu {
                                 Button("Удалить", role: .destructive) {
-                                    store.expenses.removeAll { $0.id == item.id }
+                                    smoothly { store.expenses.removeAll { $0.id == item.id } }
                                 }
                             }
                         }

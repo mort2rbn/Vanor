@@ -14,7 +14,7 @@ struct NotesView: View {
                         }
                     }
                     .contextMenu {
-                        Button("Удалить", role: .destructive) { store.notes.removeAll { $0.id == note.id } }
+                        Button("Удалить", role: .destructive) { smoothly { store.notes.removeAll { $0.id == note.id } } }
                     }
                 }
             }

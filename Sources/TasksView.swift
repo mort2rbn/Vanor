@@ -63,7 +63,7 @@ struct TasksView: View {
                         }
                         .buttonStyle(.borderless)
                         .contextMenu {
-                        Button("Удалить", role: .destructive) { store.delete(task) }
+                        Button("Удалить", role: .destructive) { smoothly { store.delete(task) } }
                     }
                     }
                 }
