@@ -13,6 +13,8 @@ jobs:
       - run: |
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/Planner.app Payload/
+          codesign -f -s - --entitlements app.entitlements Payload/Planner.app/PlugIns/PlannerWidget.appex
+          codesign -f -s - --entitlements app.entitlements Payload/Planner.app
           zip -r Planner.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
