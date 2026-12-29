@@ -61,6 +61,13 @@ extension View {
 }
 
 @main
+struct VanorWidgets: WidgetBundle {
+    var body: some Widget {
+        PlanWidget()
+        HabitWidget()
+    }
+}
+
 struct PlanWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PlanWidget", provider: Provider()) {
