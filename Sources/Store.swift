@@ -1,63 +1,26 @@
 import Foundation
 import UserNotifications
-
-struct TaskItem: Identifiable, Codable {
-    var id = UUID()
-    var title = ""
-    var hasDate = true
-    var due = Date().addingTimeInterval(3600)
-    var remind = false
-    var important = false
-    var done = false
-}
-
-struct Habit: Identifiable, Codable {
-    var id = UUID()
-    var name: String
-    var days: Set<String> = []
-
-    static func key(_ date: Date) -> String {
-        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
-        return "\(c.year!)-\(c.month!)-\(c.day!)"
-    }
-    static func day(_ offset: Int) -> Date {
-        Calendar.current.date(byAdding: .day, value: offset, to: Date())!
-    }
-    // Серия не обрывается, пока сегодняшний день ещё не закончился
-    var streak: Int {
-        var offset = days.contains(Habit.key(Date())) ? 0 : -1
-        var count = 0
-        while days.contains(Habit.key(Habit.day(offset))) {
-            count += 1
-            offset -= 1
-        }
-        return count
-    }
-}
-
-private struct Saved: Codable {
-    var tasks: [TaskItem]
-    var habits: [Habit]
-}
+import WidgetKit
 
 final class Store: ObservableObject {
     @Published var tasks: [TaskItem] = [] { didSet { save() } }
     @Published var habits: [Habit] = [] { didSet { save() } }
 
-    private let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("data.json")
+    private let url = dataURL()
 
     init() {
-        if let data = try? Data(contentsOf: url),
+        if let data = (try? Data(contentsOf: url)) ?? (try? Data(contentsOf: documentsURL())),
            let saved = try? JSONDecoder().decode(Saved.self, from: data) {
             tasks = saved.tasks
             habits = saved.habits
+            save() // переносит старые данные в общую папку для виджета
         }
     }
 
     private func save() {
         let data = try? JSONEncoder().encode(Saved(tasks: tasks, habits: habits))
         try? data?.write(to: url, options: .atomic)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     func upsert(_ task: TaskItem) {
