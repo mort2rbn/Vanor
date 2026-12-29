@@ -30,6 +30,7 @@ struct Habit: Identifiable, Codable {
     var id = UUID()
     var name: String
     var days: Set<String> = []
+    var remindAt: Date?
 
     static func key(_ date: Date) -> String {
         let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
@@ -53,5 +54,14 @@ struct Habit: Identifiable, Codable {
 struct Saved: Codable {
     var tasks: [TaskItem]
     var habits: [Habit]
+    var expenses: [Expense]? // optional: старые файлы без расходов тоже читаются
+}
+
+struct Expense: Identifiable, Codable {
+    var id = UUID()
+    var amount: Double
+    var category: String
+    var note: String
+    var date: Date
 }
 

@@ -66,7 +66,7 @@ struct PlanWidget: Widget {
         StaticConfiguration(kind: "PlanWidget", provider: Provider()) {
             PlanView(entry: $0).widgetBackground()
         }
-        .configurationDisplayName("Мой план")
+        .configurationDisplayName("Vanor")
         .description("Задачи на сегодня и привычки")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }

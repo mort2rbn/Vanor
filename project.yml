@@ -12,12 +12,13 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: Мой план
+        CFBundleDisplayName: Vanor
         UILaunchScreen: {}
-        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.personal.planner
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
   PlannerWidget:
@@ -27,7 +28,7 @@ targets:
     info:
       path: WidgetInfo.plist
       properties:
-        CFBundleDisplayName: Мой план
+        CFBundleDisplayName: Vanor
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

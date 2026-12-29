@@ -2,7 +2,16 @@ import SwiftUI
 
 struct HabitsView: View {
     @EnvironmentObject var store: Store
+    @Environment(\.scenePhase) private var phase
     @State private var name = ""
+    @State private var reminding: Habit?
+
+    // Дни текущей недели с понедельника
+    private var week: [Date] {
+        let today = Calendar.current.startOfDay(for: Date())
+        let shift = (Calendar.current.component(.weekday, from: today) + 5) % 7
+        return (0..<7).map { Calendar.current.date(byAdding: .day, value: $0 - shift, to: today)! }
+    }
 
     var body: some View {
         NavigationView {
@@ -16,11 +25,15 @@ struct HabitsView: View {
                         HStack {
                             Text(habit.name).font(.headline)
                             Spacer()
-                            Text("Серия: \(habit.streak)").foregroundColor(.secondary)
+                            Text("\(week.filter { habit.days.contains(Habit.key($0)) }.count)/7 · серия \(habit.streak)")
+                                .foregroundColor(.secondary)
+                            Button { reminding = habit } label: {
+                                Image(systemName: habit.remindAt == nil ? "bell" : "bell.fill")
+                            }
+                            .buttonStyle(.borderless)
                         }
                         HStack {
-                            ForEach(-6...0, id: \.self) { offset in
-                                let date = Habit.day(offset)
+                            ForEach(week, id: \.self) { date in
                                 let key = Habit.key(date)
                                 Button {
                                     if habit.days.contains(key) {
@@ -37,6 +50,7 @@ struct HabitsView: View {
                                     .frame(maxWidth: .infinity)
                                 }
                                 .buttonStyle(.borderless)
+                                .disabled(date > Date())
                             }
                         }
                     }
@@ -44,6 +58,8 @@ struct HabitsView: View {
                 .onDelete { store.habits.remove(atOffsets: $0) }
             }
             .navigationTitle("Привычки")
+            .id(phase) // обновляет неделю при возвращении в приложение
+            .sheet(item: $reminding) { ReminderEditor(habit: $0) }
         }
         .navigationViewStyle(.stack)
     }
@@ -53,5 +69,35 @@ struct HabitsView: View {
         guard !trimmed.isEmpty else { return }
         store.habits.append(Habit(name: trimmed))
         name = ""
+    }
+}
+
+struct ReminderEditor: View {
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) private var dismiss
+    @State var habit: Habit
+
+    var body: some View {
+        NavigationView {
+            Form {
+                Toggle("Напоминать каждый день", isOn: Binding(
+                    get: { habit.remindAt != nil },
+                    set: { habit.remindAt = $0 ? Date() : nil }))
+                if habit.remindAt != nil {
+                    DatePicker("Время", selection: Binding(
+                        get: { habit.remindAt ?? Date() },
+                        set: { habit.remindAt = $0 }), displayedComponents: .hourAndMinute)
+                }
+            }
+            .navigationTitle(habit.name)
+            .toolbar {
+                Button("Готово") {
+                    if let i = store.habits.firstIndex(where: { $0.id == habit.id }) {
+                        store.habits[i].remindAt = habit.remindAt
+                    }
+                    dismiss()
+                }
+            }
+        }
     }
 }

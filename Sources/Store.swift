@@ -4,7 +4,8 @@ import WidgetKit
 
 final class Store: ObservableObject {
     @Published var tasks: [TaskItem] = [] { didSet { save() } }
-    @Published var habits: [Habit] = [] { didSet { save() } }
+    @Published var habits: [Habit] = [] { didSet { save(); remindHabits(old: oldValue) } }
+    @Published var expenses: [Expense] = [] { didSet { save() } }
 
     private let url = dataURL()
 
@@ -13,14 +14,30 @@ final class Store: ObservableObject {
            let saved = try? JSONDecoder().decode(Saved.self, from: data) {
             tasks = saved.tasks
             habits = saved.habits
+            expenses = saved.expenses ?? []
             save() // переносит старые данные в общую папку для виджета
         }
     }
 
     private func save() {
-        let data = try? JSONEncoder().encode(Saved(tasks: tasks, habits: habits))
+        let data = try? JSONEncoder().encode(Saved(tasks: tasks, habits: habits, expenses: expenses))
         try? data?.write(to: url, options: .atomic)
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    private func remindHabits(old: [Habit]) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: old.map { $0.id.uuidString })
+        for habit in habits {
+            guard let time = habit.remindAt else { continue }
+            let content = UNMutableNotificationContent()
+            content.title = "Привычка"
+            content.body = habit.name
+            content.sound = .default
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: true)
+            center.add(UNNotificationRequest(identifier: habit.id.uuidString, content: content, trigger: trigger))
+        }
     }
 
     func upsert(_ task: TaskItem) {
