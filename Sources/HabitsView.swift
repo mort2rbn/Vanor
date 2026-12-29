@@ -4,7 +4,6 @@ struct HabitsView: View {
     @EnvironmentObject var store: Store
     @Environment(\.scenePhase) private var phase
     @State private var adding = false
-    @State private var reminding: Habit?
 
     // Дни текущей недели с понедельника
     private var week: [Date] {
@@ -29,10 +28,6 @@ struct HabitsView: View {
                                 Spacer()
                                 Text("\(week.filter { habit.days.contains(Habit.key($0)) }.count)/\(habit.weekdays?.count ?? 7) · серия \(habit.streak)")
                                     .foregroundColor(.secondary)
-                                Button { reminding = habit } label: {
-                                    Image(systemName: habit.remindAt == nil ? "gearshape" : "bell.fill")
-                                }
-                                .buttonStyle(.borderless)
                             }
                             HStack {
                                 ForEach(week, id: \.self) { date in
@@ -66,81 +61,7 @@ struct HabitsView: View {
             }
             .background(EmptyView().sheet(isPresented: $adding) { HabitAdder() })
             .id(phase) // обновляет неделю при возвращении в приложение
-            .sheet(item: $reminding) { ReminderEditor(habit: $0) }
         }
         .navigationViewStyle(.stack)
-    }
-}
-
-struct HabitAdder: View {
-    @EnvironmentObject var store: Store
-    @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-
-    var body: some View {
-        NavigationView {
-            Form {
-                TextField("Название привычки", text: $name)
-            }
-            .navigationTitle("Привычка")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Отмена") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Готово") {
-                        withAnimation(.spring()) {
-                            store.habits.append(Habit(name: name.trimmingCharacters(in: .whitespaces)))
-                        }
-                        dismiss()
-                    }
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            }
-        }
-    }
-}
-
-struct ReminderEditor: View {
-    @EnvironmentObject var store: Store
-    @Environment(\.dismiss) private var dismiss
-    @State var habit: Habit
-
-    var body: some View {
-        NavigationView {
-            Form {
-                Group {
-                    Section(header: Text("Дни недели")) {
-                    ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
-                        Toggle(Calendar.current.standaloneWeekdaySymbols[day - 1], isOn: Binding(
-                            get: { habit.weekdays?.contains(day) ?? true },
-                            set: { on in
-                                var set = habit.weekdays ?? Set(1...7)
-                                if on { set.insert(day) } else if set.count > 1 { set.remove(day) }
-                                habit.weekdays = set.count == 7 ? nil : set
-                            }))
-                    }
-                }
-                Toggle("Напоминать", isOn: Binding(
-                        get: { habit.remindAt != nil },
-                        set: { habit.remindAt = $0 ? Date() : nil }))
-                    if habit.remindAt != nil {
-                        DatePicker("Время", selection: Binding(
-                            get: { habit.remindAt ?? Date() },
-                            set: { habit.remindAt = $0 }), displayedComponents: .hourAndMinute)
-                    }
-                }
-            }
-            .navigationTitle(habit.name)
-            .toolbar {
-                Button("Готово") {
-                    if let i = store.habits.firstIndex(where: { $0.id == habit.id }) {
-                        store.habits[i].remindAt = habit.remindAt
-                        store.habits[i].weekdays = habit.weekdays
-                    }
-                    dismiss()
-                }
-            }
-        }
     }
 }

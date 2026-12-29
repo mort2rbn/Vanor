@@ -91,13 +91,21 @@ struct MainView: View {
 }
 
 struct MenuView: View {
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         NavigationView {
             List {
+                NavigationLink(destination: HabitList()) { Label("Редактор привычек", systemImage: "slider.horizontal.3") }
                 NavigationLink(destination: StatsView()) { Label("Статистика", systemImage: "chart.bar") }
                 NavigationLink(destination: NotesView()) { Label("Заметки", systemImage: "note.text") }
             }
             .navigationTitle("Меню")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Отмена") { dismiss() }
+                }
+            }
         }
         .navigationViewStyle(.stack)
     }
