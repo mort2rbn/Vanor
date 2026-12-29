@@ -16,47 +16,52 @@ struct HabitsView: View {
     var body: some View {
         NavigationView {
             List {
-                HStack {
-                    TextField("Новая привычка", text: $name, onCommit: add)
-                    Button("Добавить", action: add).buttonStyle(.borderless)
-                }
-                ForEach($store.habits) { $habit in
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text(habit.name).font(.headline)
-                            Spacer()
-                            Text("\(week.filter { habit.days.contains(Habit.key($0)) }.count)/7 · серия \(habit.streak)")
-                                .foregroundColor(.secondary)
-                            Button { reminding = habit } label: {
-                                Image(systemName: habit.remindAt == nil ? "bell" : "bell.fill")
-                            }
-                            .buttonStyle(.borderless)
-                        }
-                        HStack {
-                            ForEach(week, id: \.self) { date in
-                                let key = Habit.key(date)
-                                Button {
-                                    if habit.days.contains(key) {
-                                        habit.days.remove(key)
-                                    } else {
-                                        habit.days.insert(key)
-                                    }
-                                } label: {
-                                    VStack {
-                                        Text(date, format: .dateTime.weekday(.narrow)).font(.caption2)
-                                        Image(systemName: habit.days.contains(key) ? "checkmark.circle.fill" : "circle")
-                                            .font(.title2)
-                                    }
-                                    .frame(maxWidth: .infinity)
+                Group {
+                    HStack {
+                        TextField("Новая привычка", text: $name, onCommit: add)
+                        Button("Добавить", action: add).buttonStyle(.borderless)
+                    }
+                    ForEach($store.habits) { $habit in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text(habit.name).font(.headline)
+                                Spacer()
+                                Text("\(week.filter { habit.days.contains(Habit.key($0)) }.count)/\(habit.weekdays?.count ?? 7) · серия \(habit.streak)")
+                                    .foregroundColor(.secondary)
+                                Button { reminding = habit } label: {
+                                    Image(systemName: habit.remindAt == nil ? "gearshape" : "bell.fill")
                                 }
                                 .buttonStyle(.borderless)
-                                .disabled(date > Date())
+                            }
+                            HStack {
+                                ForEach(week, id: \.self) { date in
+                                    let key = Habit.key(date)
+                                    Button {
+                                        if habit.days.contains(key) {
+                                            habit.days.remove(key)
+                                        } else {
+                                            habit.days.insert(key)
+                                        }
+                                    } label: {
+                                        VStack {
+                                            Text(date, format: .dateTime.weekday(.narrow)).font(.caption2)
+                                            Image(systemName: habit.days.contains(key) ? "checkmark.circle.fill" : "circle")
+                                                .font(.title2)
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                    }
+                                    .buttonStyle(.borderless)
+                                    .disabled(date > Date())
+                                .opacity(habit.planned(date) ? 1 : 0.25)
+                                }
                             }
                         }
                     }
+                    .onDelete { store.habits.remove(atOffsets: $0) }
                 }
-                .onDelete { store.habits.remove(atOffsets: $0) }
+                .listRowBackground(GlassRow())
             }
+            .glassScreen()
             .navigationTitle("Привычки")
             .id(phase) // обновляет неделю при возвращении в приложение
             .sheet(item: $reminding) { ReminderEditor(habit: $0) }
@@ -80,20 +85,36 @@ struct ReminderEditor: View {
     var body: some View {
         NavigationView {
             Form {
-                Toggle("Напоминать каждый день", isOn: Binding(
-                    get: { habit.remindAt != nil },
-                    set: { habit.remindAt = $0 ? Date() : nil }))
-                if habit.remindAt != nil {
-                    DatePicker("Время", selection: Binding(
-                        get: { habit.remindAt ?? Date() },
-                        set: { habit.remindAt = $0 }), displayedComponents: .hourAndMinute)
+                Group {
+                    Section(header: Text("Дни недели")) {
+                    ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
+                        Toggle(Calendar.current.standaloneWeekdaySymbols[day - 1], isOn: Binding(
+                            get: { habit.weekdays?.contains(day) ?? true },
+                            set: { on in
+                                var set = habit.weekdays ?? Set(1...7)
+                                if on { set.insert(day) } else if set.count > 1 { set.remove(day) }
+                                habit.weekdays = set.count == 7 ? nil : set
+                            }))
+                    }
                 }
+                Toggle("Напоминать", isOn: Binding(
+                        get: { habit.remindAt != nil },
+                        set: { habit.remindAt = $0 ? Date() : nil }))
+                    if habit.remindAt != nil {
+                        DatePicker("Время", selection: Binding(
+                            get: { habit.remindAt ?? Date() },
+                            set: { habit.remindAt = $0 }), displayedComponents: .hourAndMinute)
+                    }
+                }
+                .listRowBackground(GlassRow())
             }
+            .glassScreen()
             .navigationTitle(habit.name)
             .toolbar {
                 Button("Готово") {
                     if let i = store.habits.firstIndex(where: { $0.id == habit.id }) {
                         store.habits[i].remindAt = habit.remindAt
+                        store.habits[i].weekdays = habit.weekdays
                     }
                     dismiss()
                 }

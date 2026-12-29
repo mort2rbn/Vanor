@@ -29,22 +29,26 @@ struct StatsView: View {
     var body: some View {
         NavigationView {
             List {
-                Section(header: Text("Задачи")) {
-                    let done = store.tasks.filter { $0.done }.count
-                    Bar(title: "Выполнено",
-                        value: Double(done) / Double(max(store.tasks.count, 1)),
-                        text: "\(done) из \(store.tasks.count)")
-                }
-                ForEach(store.habits) { habit in
-                    Section(header: Text("\(habit.name): всего отметок \(habit.days.count)")) {
-                        ForEach(0..<4, id: \.self) { ago in
-                            let n = count(habit, weeksAgo: ago)
-                            Bar(title: ago == 0 ? "Эта неделя" : "Недель назад: \(ago)",
-                                value: Double(n) / 7, text: "\(n)/7")
+                Group {
+                    Section(header: Text("Задачи за сегодня и открытые")) {
+                        let done = store.tasks.filter { $0.done }.count
+                        Bar(title: "Выполнено",
+                            value: Double(done) / Double(max(store.tasks.count, 1)),
+                            text: "\(done) из \(store.tasks.count)")
+                    }
+                    ForEach(store.habits) { habit in
+                        Section(header: Text("\(habit.name): всего отметок \(habit.days.count)")) {
+                            ForEach(0..<4, id: \.self) { ago in
+                                let n = count(habit, weeksAgo: ago)
+                                Bar(title: ago == 0 ? "Эта неделя" : "Недель назад: \(ago)",
+                                    value: Double(n) / 7, text: "\(n)/7")
+                            }
                         }
                     }
                 }
+                .listRowBackground(GlassRow())
             }
+            .glassScreen()
             .navigationTitle("Статистика")
         }
         .navigationViewStyle(.stack)

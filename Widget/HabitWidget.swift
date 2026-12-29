@@ -2,7 +2,9 @@ import WidgetKit
 import SwiftUI
 
 private let palette: [Color] = [.blue, .orange, .green, .purple]
-private let dark = Color(red: 0.14, green: 0.17, blue: 0.21)
+private let dark = LinearGradient(
+    colors: [Color(red: 0.32, green: 0.42, blue: 0.55), Color(red: 0.10, green: 0.13, blue: 0.19)],
+    startPoint: .topLeading, endPoint: .bottomTrailing)
 
 struct HabitBoard: View {
     let entry: Entry
@@ -19,7 +21,8 @@ struct HabitBoard: View {
         // Серия: дни подряд, когда отмечены все привычки
         func full(_ offset: Int) -> Bool {
             let key = Habit.key(Habit.day(offset))
-            return !all.isEmpty && all.allSatisfy { $0.days.contains(key) }
+            return !all.isEmpty && all.contains { $0.days.contains(key) } &&
+                all.allSatisfy { $0.days.contains(key) || !$0.planned(Habit.day(offset)) }
         }
         var streak = full(0) ? 1 : 0
         var offset = -1
@@ -87,6 +90,11 @@ struct HabitBoard: View {
         }
         .foregroundColor(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(6)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(
+            LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.05)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
     }
 }
 
@@ -95,7 +103,7 @@ extension View {
         if #available(iOS 17.0, *) {
             containerBackground(dark, for: .widget)
         } else {
-            padding(12).background(dark)
+            padding(6).background(dark)
         }
     }
 }

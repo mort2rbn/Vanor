@@ -24,12 +24,7 @@ struct PlannerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            TabView {
-                TasksView().tabItem { Label("Задачи", systemImage: "checklist") }
-                HabitsView().tabItem { Label("Привычки", systemImage: "flame") }
-                StatsView().tabItem { Label("Статистика", systemImage: "chart.bar") }
-                ExpensesView().tabItem { Label("Расходы", systemImage: "creditcard") }
-            }
+            MainView()
             .environmentObject(store)
         }
     }
