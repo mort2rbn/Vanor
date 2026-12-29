@@ -2,9 +2,7 @@ import WidgetKit
 import SwiftUI
 
 private let palette: [Color] = [.blue, .orange, .green, .purple]
-private let dark = LinearGradient(
-    colors: [Color(red: 0.32, green: 0.42, blue: 0.55), Color(red: 0.10, green: 0.13, blue: 0.19)],
-    startPoint: .topLeading, endPoint: .bottomTrailing)
+private let dark = Color(red: 0.14, green: 0.17, blue: 0.21)
 
 struct HabitBoard: View {
     let entry: Entry
@@ -90,11 +88,6 @@ struct HabitBoard: View {
         }
         .foregroundColor(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(6)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.08)))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(
-            LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.05)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
     }
 }
 
@@ -103,7 +96,7 @@ extension View {
         if #available(iOS 17.0, *) {
             containerBackground(dark, for: .widget)
         } else {
-            padding(6).background(dark)
+            padding(12).background(dark)
         }
     }
 }

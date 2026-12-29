@@ -5,9 +5,11 @@ struct FocusView: View {
     // Храним время окончания, поэтому таймер идёт и при закрытом приложении
     @AppStorage("timerEnd") private var end = 0.0
 
+    @AppStorage("focusMinutes") private var work = 25
+    @AppStorage("breakMinutes") private var rest = 5
+
     var body: some View {
         ZStack {
-            GlassBackdrop()
             TimelineView(.periodic(from: Date(), by: 1)) { context in
                 let left = max(0, Int((end - context.date.timeIntervalSince1970).rounded(.up)))
                 VStack(spacing: 20) {
@@ -16,11 +18,14 @@ struct FocusView: View {
                     if left > 0 {
                         Button("Остановить") { start(0, "") }
                     } else {
-                        Button("Фокус 25 минут") { start(25, "Пора отдохнуть") }
-                        Button("Перерыв 5 минут") { start(5, "Перерыв окончен") }
+                        Stepper("Фокус: \(work) мин", value: $work, in: 1...180)
+                        Button("Начать фокус") { start(work, "Пора отдохнуть") }
+                        Stepper("Перерыв: \(rest) мин", value: $rest, in: 1...60)
+                        Button("Начать перерыв") { start(rest, "Перерыв окончен") }
                     }
                 }
                 .font(.title3)
+                .padding(.horizontal, 32)
             }
         }
     }

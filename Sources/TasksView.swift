@@ -65,14 +65,9 @@ struct TasksView: View {
                         .contextMenu {
                         Button("Удалить", role: .destructive) { store.delete(task) }
                     }
-                    .swipeActions {
-                            Button("Удалить", role: .destructive) { store.delete(task) }
-                        }
                     }
                 }
-                .listRowBackground(GlassRow())
             }
-            .glassScreen()
             .navigationTitle("Задачи")
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -82,7 +77,7 @@ struct TasksView: View {
                     Button { editing = TaskItem() } label: { Image(systemName: "plus") }
                 }
             }
-            .background(EmptyView().sheet(isPresented: $showStats) { StatsView() })
+            .background(EmptyView().sheet(isPresented: $showStats) { MenuView() })
             .sheet(item: $editing) { TaskEditor(task: $0) }
         }
         .navigationViewStyle(.stack)
@@ -128,9 +123,7 @@ struct TaskEditor: View {
                         Toggle("Напомнить", isOn: $task.remind)
                     }
                 }
-                .listRowBackground(GlassRow())
             }
-            .glassScreen()
             .navigationTitle("Задача")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

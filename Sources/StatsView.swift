@@ -27,8 +27,7 @@ struct StatsView: View {
     }
 
     var body: some View {
-        NavigationView {
-            List {
+        List {
                 Group {
                     Section(header: Text("Задачи за сегодня и открытые")) {
                         let done = store.tasks.filter { $0.done }.count
@@ -46,11 +45,7 @@ struct StatsView: View {
                         }
                     }
                 }
-                .listRowBackground(GlassRow())
             }
-            .glassScreen()
             .navigationTitle("Статистика")
-        }
-        .navigationViewStyle(.stack)
     }
 }

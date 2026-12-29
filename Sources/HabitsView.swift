@@ -25,6 +25,11 @@ struct HabitsView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Text(habit.name).font(.headline)
+                                .contextMenu {
+                                    Button("Удалить привычку", role: .destructive) {
+                                        store.habits.removeAll { $0.id == habit.id }
+                                    }
+                                }
                                 Spacer()
                                 Text("\(week.filter { habit.days.contains(Habit.key($0)) }.count)/\(habit.weekdays?.count ?? 7) · серия \(habit.streak)")
                                     .foregroundColor(.secondary)
@@ -57,11 +62,8 @@ struct HabitsView: View {
                             }
                         }
                     }
-                    .onDelete { store.habits.remove(atOffsets: $0) }
-                }
-                .listRowBackground(GlassRow())
+                    }
             }
-            .glassScreen()
             .navigationTitle("Привычки")
             .id(phase) // обновляет неделю при возвращении в приложение
             .sheet(item: $reminding) { ReminderEditor(habit: $0) }
@@ -106,9 +108,7 @@ struct ReminderEditor: View {
                             set: { habit.remindAt = $0 }), displayedComponents: .hourAndMinute)
                     }
                 }
-                .listRowBackground(GlassRow())
             }
-            .glassScreen()
             .navigationTitle(habit.name)
             .toolbar {
                 Button("Готово") {

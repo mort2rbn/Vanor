@@ -48,7 +48,7 @@ struct ExpensesView: View {
                                 Spacer()
                                 Text(money(item.amount))
                             }
-                            .swipeActions {
+                            .contextMenu {
                                 Button("Удалить", role: .destructive) {
                                     store.expenses.removeAll { $0.id == item.id }
                                 }
@@ -56,9 +56,7 @@ struct ExpensesView: View {
                         }
                     }
                 }
-                .listRowBackground(GlassRow())
             }
-            .glassScreen()
             .navigationTitle("Расходы")
             .toolbar {
                 Button { adding = true } label: { Image(systemName: "plus") }
@@ -90,9 +88,7 @@ struct ExpenseEditor: View {
                     TextField("Комментарий", text: $note)
                     DatePicker("Дата", selection: $date, displayedComponents: .date)
                 }
-                .listRowBackground(GlassRow())
             }
-            .glassScreen()
             .navigationTitle("Расход")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

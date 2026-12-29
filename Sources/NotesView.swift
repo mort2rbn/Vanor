@@ -5,8 +5,7 @@ struct NotesView: View {
     @State private var editing: Note?
 
     var body: some View {
-        NavigationView {
-            List {
+        List {
                 ForEach(store.notes) { note in
                     Button { editing = note } label: {
                         VStack(alignment: .leading) {
@@ -18,16 +17,12 @@ struct NotesView: View {
                         Button("Удалить", role: .destructive) { store.notes.removeAll { $0.id == note.id } }
                     }
                 }
-                .listRowBackground(GlassRow())
             }
-            .glassScreen()
             .navigationTitle("Заметки")
             .toolbar {
                 Button { editing = Note() } label: { Image(systemName: "plus") }
             }
             .sheet(item: $editing) { NoteEditor(note: $0) }
-        }
-        .navigationViewStyle(.stack)
     }
 }
 
